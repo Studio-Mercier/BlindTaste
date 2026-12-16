@@ -700,6 +700,14 @@
 			"Type": "DynamicLibrary"
 		},
 		{
+			"Path": "$(EngineDir)/Binaries/Win64/Android/UnrealEditor-AndroidPlatformEditor.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(EngineDir)/Binaries/Win64/Android/UnrealEditor-AndroidRuntimeSettings.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
 			"Path": "$(EngineDir)/Binaries/Win64/Android/UnrealEditor.modules",
 			"Type": "RequiredResource"
 		},
@@ -8740,15 +8748,15 @@
 			"Type": "RequiredResource"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/AssetsCl261c15a75512V14/Binaries/Win64/UnrealEditor-AssetsCleaner.dll",
+			"Path": "$(EngineDir)/Plugins/Marketplace/AutoSize9f2315417a2aV19/Binaries/Win64/UnrealEditor-AutoSizeComments.dll",
 			"Type": "DynamicLibrary"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/AssetsCl261c15a75512V14/Binaries/Win64/UnrealEditor-AssetsCleaner.pdb",
+			"Path": "$(EngineDir)/Plugins/Marketplace/AutoSize9f2315417a2aV19/Binaries/Win64/UnrealEditor-AutoSizeComments.pdb",
 			"Type": "SymbolFile"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/AssetsCl261c15a75512V14/Binaries/Win64/UnrealEditor.modules",
+			"Path": "$(EngineDir)/Plugins/Marketplace/AutoSize9f2315417a2aV19/Binaries/Win64/UnrealEditor.modules",
 			"Type": "RequiredResource"
 		},
 		{
@@ -8757,6 +8765,14 @@
 		},
 		{
 			"Path": "$(EngineDir)/Plugins/Marketplace/Developer/RiderLink/Binaries/Win64/UnrealEditor-RD.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(EngineDir)/Plugins/Marketplace/Developer/RiderLink/Binaries/Win64/UnrealEditor-RiderAgentTools.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(EngineDir)/Plugins/Marketplace/Developer/RiderLink/Binaries/Win64/UnrealEditor-RiderAgentTools.pdb",
 			"Type": "SymbolFile"
 		},
 		{
@@ -8817,70 +8833,6 @@
 		},
 		{
 			"Path": "$(EngineDir)/Plugins/Marketplace/Developer/RiderLink/Binaries/Win64/UnrealEditor.modules",
-			"Type": "RequiredResource"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/Binaries/Win64/UnrealEditor-FabLauncher.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/Binaries/Win64/UnrealEditor-FabLauncher.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/Binaries/Win64/UnrealEditor-FabLauncherQuixelDependencies.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/Binaries/Win64/UnrealEditor-FabLauncherQuixelDependencies.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/Binaries/Win64/UnrealEditor-FabSharedInterchangeHandler.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/Binaries/Win64/UnrealEditor-FabSharedInterchangeHandler.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/Binaries/Win64/UnrealEditor.modules",
-			"Type": "RequiredResource"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-BodyTracker.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-BodyTracker.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-MetaHumanBodyOptimizer.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-MetaHumanBodyOptimizer.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-MetaHumanBodyTracker.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-MetaHumanBodyTracker.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-Segmentation.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor-Segmentation.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/MetaHumanBodyTracker_5.8/Binaries/Win64/UnrealEditor.modules",
 			"Type": "RequiredResource"
 		},
 		{
@@ -13806,6 +13758,158 @@
 		{
 			"Path": "$(ProjectDir)/Plugins/BlueprintAssist/Binaries/Win64/UnrealEditor.modules",
 			"Type": "RequiredResource"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-MRUtilityKit.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-MRUtilityKit.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-MRUtilityKitEditor.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-MRUtilityKitEditor.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-MRUtilityKitPcaEditor.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-MRUtilityKitPcaEditor.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRAnchors.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRAnchors.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRAsyncRequest.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRAsyncRequest.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRColocation.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRColocation.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXREditor.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXREditor.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXREyeTracker.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXREyeTracker.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRHMD.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRHMD.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRInput.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRInput.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRMovement.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRMovement.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRPassthrough.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRPassthrough.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRProjectSetupTool.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRProjectSetupTool.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRScene.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRScene.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRSoftwareOcclusion.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRSoftwareOcclusion.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRTelemetry.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRTelemetry.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRUncookedOnly.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor-OculusXRUncookedOnly.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Binaries/Win64/UnrealEditor.modules",
+			"Type": "RequiredResource"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/SteamLobbies/Binaries/Win64/UnrealEditor-SteamLobbies.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/SteamLobbies/Binaries/Win64/UnrealEditor-SteamLobbies.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/SteamLobbies/Binaries/Win64/UnrealEditor.modules",
+			"Type": "RequiredResource"
 		}
 	],
 	"RuntimeDependencies": [
@@ -15019,6 +15123,10 @@
 		},
 		{
 			"Path": "$(EngineDir)/Binaries/ThirdParty/NVIDIA/GeForceNOW/Win64/GfnRuntimeSdk.dll",
+			"Type": "NonUFS"
+		},
+		{
+			"Path": "$(EngineDir)/Binaries/ThirdParty/NVIDIA/NVaftermath/Win64/GFSDK_Aftermath_Lib.x64.dll",
 			"Type": "NonUFS"
 		},
 		{
@@ -33382,6 +33490,10 @@
 			"Type": "NonUFS"
 		},
 		{
+			"Path": "$(EngineDir)/Binaries/ThirdParty/Steamworks/Steamv164/Win64/steam_api64.dll",
+			"Type": "NonUFS"
+		},
+		{
 			"Path": "$(EngineDir)/Binaries/ThirdParty/USD/UsdResources/Win64/Arm64/plugins/hd/resources/codegenTemplates/schemaClass.cpp",
 			"Type": "NonUFS"
 		},
@@ -39718,10 +39830,6 @@
 			"Type": "UFS"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Importers/USDImporter/USDImporter.uplugin",
-			"Type": "UFS"
-		},
-		{
 			"Path": "$(EngineDir)/Plugins/Interchange/Assets/InterchangeAssets.uplugin",
 			"Type": "UFS"
 		},
@@ -39739,10 +39847,6 @@
 		},
 		{
 			"Path": "$(EngineDir)/Plugins/Marketplace/Developer/RiderLink/RiderLink.uplugin",
-			"Type": "UFS"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Marketplace/FabLauncher/FabLauncher.uplugin",
 			"Type": "UFS"
 		},
 		{
@@ -39874,6 +39978,10 @@
 			"Type": "UFS"
 		},
 		{
+			"Path": "$(EngineDir)/Plugins/Online/OnlineSubsystemSteam/OnlineSubsystemSteam.uplugin",
+			"Type": "UFS"
+		},
+		{
 			"Path": "$(EngineDir)/Plugins/Online/OnlineSubsystemUtils/OnlineSubsystemUtils.uplugin",
 			"Type": "UFS"
 		},
@@ -39907,10 +40015,6 @@
 		},
 		{
 			"Path": "$(EngineDir)/Plugins/Runtime/ActorLayerUtilities/ActorLayerUtilities.uplugin",
-			"Type": "UFS"
-		},
-		{
-			"Path": "$(EngineDir)/Plugins/Runtime/Analytics/AnalyticsBlueprintLibrary/AnalyticsBlueprintLibrary.uplugin",
 			"Type": "UFS"
 		},
 		{
@@ -40106,11 +40210,11 @@
 			"Type": "UFS"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Runtime/OpenXR/OpenXR.uplugin",
+			"Path": "$(EngineDir)/Plugins/Runtime/OpenXRMsftHandInteraction/OpenXRMsftHandInteraction.uplugin",
 			"Type": "UFS"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Runtime/PICOController/PICOController.uplugin",
+			"Path": "$(EngineDir)/Plugins/Runtime/OpenXR/OpenXR.uplugin",
 			"Type": "UFS"
 		},
 		{
@@ -40150,11 +40254,15 @@
 			"Type": "UFS"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Runtime/Synthesis/Synthesis.uplugin",
+			"Path": "$(EngineDir)/Plugins/Runtime/Steam/SteamShared/SteamShared.uplugin",
 			"Type": "UFS"
 		},
 		{
-			"Path": "$(EngineDir)/Plugins/Runtime/USDCore/USDCore.uplugin",
+			"Path": "$(EngineDir)/Plugins/Runtime/Steam/SteamSockets/SteamSockets.uplugin",
+			"Type": "UFS"
+		},
+		{
+			"Path": "$(EngineDir)/Plugins/Runtime/Synthesis/Synthesis.uplugin",
 			"Type": "UFS"
 		},
 		{
@@ -40260,6 +40368,22 @@
 		{
 			"Path": "$(ProjectDir)/Plugins/BlueprintAssist/BlueprintAssist.uplugin",
 			"Type": "UFS"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/OculusXR.uplugin",
+			"Type": "UFS"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Source/Thirdparty/EngineTelemetry/Lib/Win64/EngineTelemetry.dll",
+			"Type": "NonUFS"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/MetaXR/Source/Thirdparty/MRUtilityKitShared/Lib/Win64/mrutilitykitshared.dll",
+			"Type": "NonUFS"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/SteamLobbies/SteamLobbies.uplugin",
+			"Type": "UFS"
 		}
 	],
 	"BuildPlugins": [
@@ -40269,7 +40393,6 @@
 		"ActorSequence",
 		"AdvancedRenamer",
 		"AlembicImporter",
-		"AnalyticsBlueprintLibrary",
 		"AndroidDeviceProfileSelector",
 		"AndroidFileServer",
 		"AndroidMedia",
@@ -40359,7 +40482,6 @@
 		"EnvironmentQueryEditor",
 		"ExampleDeviceProfileSelector",
 		"Fab",
-		"FabLauncher",
 		"FacialAnimation",
 		"FileSandbox",
 		"Fracture",
@@ -40436,19 +40558,21 @@
 		"NiagaraSimCaching",
 		"NullSourceCodeAccess",
 		"ObjectMixer",
+		"OculusXR",
 		"OnlineBase",
 		"OnlineServices",
 		"OnlineSubsystem",
 		"OnlineSubsystemGooglePlay",
 		"OnlineSubsystemIOS",
 		"OnlineSubsystemNull",
+		"OnlineSubsystemSteam",
 		"OnlineSubsystemUtils",
 		"OodleNetwork",
 		"OpenXR",
 		"OpenXREyeTracker",
 		"OpenXRHandTracking",
+		"OpenXRMsftHandInteraction",
 		"PCG",
-		"PICOController",
 		"Paper2D",
 		"PerforceSourceControl",
 		"PhysicsControl",
@@ -40488,6 +40612,9 @@
 		"SoundFields",
 		"SpeedTreeImporter",
 		"StateTree",
+		"SteamLobbies",
+		"SteamShared",
+		"SteamSockets",
 		"StylusInput",
 		"SubversionSourceControl",
 		"Synthesis",
@@ -40500,8 +40627,6 @@
 		"TweeningUtils",
 		"UMGWidgetPreview",
 		"UObjectPlugin",
-		"USDCore",
-		"USDImporter",
 		"UVEditor",
 		"UbaController",
 		"UdpMessaging",
