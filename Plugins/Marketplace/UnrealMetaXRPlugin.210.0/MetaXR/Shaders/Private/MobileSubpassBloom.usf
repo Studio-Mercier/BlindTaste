@@ -1,0 +1,389 @@
+// Copyright (c) Meta Platforms, Inc. and affiliates. Confidential and proprietary.
+// Bloom working textures are arrays; DispatchThreadId.z selects the eye slice.
+
+#include "/Engine/Public/Platform.ush"
+
+Texture2DArray SrcTexture;
+SamplerState SrcSampler;
+RWTexture2DArray<float4> DstTexture;
+float2 SrcSizeInverse;
+float2 DstSize;
+float Threshold;
+float Softness;
+uint bFastDownsample;
+
+float SoftKnee(float Luma, float Threshold, float Softness)
+{
+    float Knee = Softness * Threshold;
+    float Soft = Luma - Threshold + Knee;
+    Soft = clamp(Soft, 0.0, 2.0 * Knee);
+    Soft = Soft * Soft / (4.0 * Knee + 1e-4);
+    float Hard = max(Luma - Threshold, 0.0);
+    return max(Hard, Soft) / max(Luma, 1e-4);
+}
+
+float4 ThresholdBloomBrightness(float3 Brightness, float BloomThreshold, float BloomSoftness)
+{
+    const float Luma = dot(Brightness, float3(0.2126, 0.7152, 0.0722));
+    return float4(Brightness * SoftKnee(Luma, BloomThreshold, BloomSoftness), 1.0);
+}
+
+#if MOBILE_MULTI_VIEW
+Texture2DArray CurrentFrameSceneColorTexture;
+#else
+Texture2D CurrentFrameSceneColorTexture;
+#endif
+SamplerState CurrentFrameSceneColorSampler;
+RWTexture2DArray<float4> CurrentFrameBrightnessOut;
+float4 CurrentFrameSceneColorUVRects[2];
+float4 CurrentFrameOutputRect;
+float2 CurrentFrameOutputExtent;
+float CurrentFrameBloomThreshold;
+float CurrentFrameBloomSoftness;
+
+#if WRITE_SKY_MASK
+#if MOBILE_MULTI_VIEW
+Texture2DArray CurrentFrameSceneDepthTexture;
+#else
+Texture2D CurrentFrameSceneDepthTexture;
+#endif
+SamplerState CurrentFrameSceneDepthSampler;
+RWTexture2DArray<float> CurrentFrameSkyMaskOut;
+float4 CurrentFrameSceneDepthUVRects[2];
+float4 CurrentFrameSkyInvDeviceZToWorldZTransform;
+float2 CurrentFrameSkyScaleBias;
+
+float SkyMaskFromDepth(float DeviceZ, float4 InvDeviceZToWorldZTransform, float2 SkyScaleBias);
+
+float SampleCurrentFrameSceneDepth(float2 UV, uint Slice)
+{
+#if MOBILE_MULTI_VIEW
+    return CurrentFrameSceneDepthTexture.SampleLevel(CurrentFrameSceneDepthSampler, float3(UV, Slice), 0).r;
+#else
+    return CurrentFrameSceneDepthTexture.SampleLevel(CurrentFrameSceneDepthSampler, UV, 0).r;
+#endif
+}
+#endif
+
+void CurrentFrameOutputViewUV(uint2 Pixel, out float2 ViewUV)
+{
+    // Fill pixels outside a partial view rect from its nearest edge so later
+    // bilinear pyramid taps cannot pull a zero border into the valid region.
+    const float2 PixelPosition = clamp(
+        float2(Pixel),
+        CurrentFrameOutputRect.xy,
+        CurrentFrameOutputRect.zw - 1.0);
+    ViewUV = (PixelPosition - CurrentFrameOutputRect.xy + 0.5)
+        / max(CurrentFrameOutputRect.zw - CurrentFrameOutputRect.xy, 1.0);
+}
+
+float3 SampleCurrentFrameSceneColor(float2 UV, uint Slice)
+{
+#if MOBILE_MULTI_VIEW
+    return CurrentFrameSceneColorTexture.SampleLevel(CurrentFrameSceneColorSampler, float3(UV, Slice), 0).rgb;
+#else
+    return CurrentFrameSceneColorTexture.SampleLevel(CurrentFrameSceneColorSampler, UV, 0).rgb;
+#endif
+}
+
+[numthreads(THREADGROUP_SIZE, THREADGROUP_SIZE, 1)]
+void CurrentFrameBloomExtractCS(uint3 DispatchThreadId : SV_DispatchThreadID)
+{
+    if (any(float2(DispatchThreadId.xy) >= CurrentFrameOutputExtent)) { return; }
+
+    float2 ViewUV;
+    CurrentFrameOutputViewUV(DispatchThreadId.xy, ViewUV);
+
+    const uint Slice = DispatchThreadId.z;
+    const float4 SourceUVRect = CurrentFrameSceneColorUVRects[min(Slice, 1u)];
+    const float2 SourceUV = SourceUVRect.zw + ViewUV * SourceUVRect.xy;
+    const float3 SceneColor = SampleCurrentFrameSceneColor(SourceUV, Slice);
+    CurrentFrameBrightnessOut[DispatchThreadId] = ThresholdBloomBrightness(
+        SceneColor,
+        CurrentFrameBloomThreshold,
+        CurrentFrameBloomSoftness);
+
+#if WRITE_SKY_MASK
+    const float4 DepthUVRect = CurrentFrameSceneDepthUVRects[min(Slice, 1u)];
+    const float2 DepthUV = DepthUVRect.zw + ViewUV * DepthUVRect.xy;
+    const float DeviceZ = SampleCurrentFrameSceneDepth(DepthUV, Slice);
+    const bool bValidDepth = !(isnan(DeviceZ) || isinf(DeviceZ) || DeviceZ < 0.0);
+    CurrentFrameSkyMaskOut[DispatchThreadId] = bValidDepth
+        ? SkyMaskFromDepth(DeviceZ, CurrentFrameSkyInvDeviceZToWorldZTransform, CurrentFrameSkyScaleBias)
+        : 0.0;
+#endif
+}
+
+bool HomogeneousClipToUV(float4 Clip, out float2 UV)
+{
+    if (Clip.w <= 1e-6 || any(isnan(Clip)) || any(isinf(Clip)))
+    {
+        UV = 0.0;
+        return false;
+    }
+    float2 NDC = Clip.xy / Clip.w;
+    UV = float2(NDC.x, -NDC.y) * 0.5 + 0.5;
+    // Off-screen history is unavailable. Fail closed instead of clamp-smearing
+    // the last valid texel; the bloom pyramid softens this boundary downstream.
+    return all(UV >= 0.0) && all(UV <= 1.0);
+}
+
+[numthreads(THREADGROUP_SIZE, THREADGROUP_SIZE, 1)]
+void DualFilterDownCS(uint3 DispatchThreadId : SV_DispatchThreadID)
+{
+    if (any(float2(DispatchThreadId.xy) >= DstSize)) { return; }
+
+    const uint Slice = DispatchThreadId.z;
+    float2 UV = (float2(DispatchThreadId.xy) + 0.5) / DstSize;
+    float3 Result;
+    if (bFastDownsample)
+    {
+        Result = SrcTexture.SampleLevel(SrcSampler, float3(UV, Slice), 0).rgb;
+    }
+    else
+    {
+        // The canonical footprint has per-axis tap-center moment 1/2; keep this
+        // synchronized with DownTapCenterVariance in MobileSubpassBloomWeights.cpp.
+        float2 DiagonalOffset = SrcSizeInverse;
+        float3 S0 = SrcTexture.SampleLevel(SrcSampler, float3(UV + float2(-DiagonalOffset.x, -DiagonalOffset.y), Slice), 0).rgb;
+        float3 S1 = SrcTexture.SampleLevel(SrcSampler, float3(UV + float2( DiagonalOffset.x, -DiagonalOffset.y), Slice), 0).rgb;
+        float3 S2 = SrcTexture.SampleLevel(SrcSampler, float3(UV + float2(-DiagonalOffset.x,  DiagonalOffset.y), Slice), 0).rgb;
+        float3 S3 = SrcTexture.SampleLevel(SrcSampler, float3(UV + float2( DiagonalOffset.x,  DiagonalOffset.y), Slice), 0).rgb;
+        float3 SC = SrcTexture.SampleLevel(SrcSampler, float3(UV, Slice), 0).rgb * 4.0;
+        Result = (S0 + S1 + S2 + S3 + SC) * (1.0 / 8.0);
+    }
+    DstTexture[uint3(DispatchThreadId.xy, Slice)] = float4(Result, 1.0);
+}
+
+Texture2DArray SrcLowTexture;
+Texture2DArray SrcHighTexture;
+// Matches stock Bloom(N)Tint semantics for the higher-frequency mip.
+float3 HighTint;
+// Weight for the upsampled lower (deeper) octave. 1.0 except on the first up-step,
+// where it carries the deepest octave's WeightMode weight.
+float3 LowTint;
+
+[numthreads(THREADGROUP_SIZE, THREADGROUP_SIZE, 1)]
+void DualFilterUpCS(uint3 DispatchThreadId : SV_DispatchThreadID)
+{
+    if (any(float2(DispatchThreadId.xy) >= DstSize)) { return; }
+
+    const uint Slice = DispatchThreadId.z;
+    float2 UV = (float2(DispatchThreadId.xy) + 0.5) / DstSize;
+    // Radius is expressed in destination texels so the up footprint remains
+    // canonical even when odd-sized levels are not exact 2:1 pairs.
+    float2 HalfSrcInv = 0.5 / DstSize;
+	float3 S0 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2( 0.0,           -HalfSrcInv.y * 2.0), Slice), 0).rgb;
+    float3 S1 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2( HalfSrcInv.x * 2.0, 0.0),            Slice), 0).rgb;
+    float3 S2 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2( 0.0,            HalfSrcInv.y * 2.0), Slice), 0).rgb;
+    float3 S3 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2(-HalfSrcInv.x * 2.0, 0.0),            Slice), 0).rgb;
+    float3 D0 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2(-HalfSrcInv.x,  -HalfSrcInv.y),       Slice), 0).rgb;
+    float3 D1 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2( HalfSrcInv.x,  -HalfSrcInv.y),       Slice), 0).rgb;
+    float3 D2 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2( HalfSrcInv.x,   HalfSrcInv.y),       Slice), 0).rgb;
+    float3 D3 = SrcLowTexture.SampleLevel(SrcSampler, float3(UV + float2(-HalfSrcInv.x,   HalfSrcInv.y),       Slice), 0).rgb;
+	float3 Up = (S0 + S1 + S2 + S3) * (1.0 / 12.0) + (D0 + D1 + D2 + D3) * (2.0 / 12.0);
+
+    float3 High = SrcHighTexture.Load(int4(DispatchThreadId.xy, Slice, 0)).rgb;
+    DstTexture[uint3(DispatchThreadId.xy, Slice)] = float4(Up * LowTint + High * HighTint, 1.0);
+}
+
+float2 DstSizeInverse;
+
+// xy = left-eye SunCenterUV, zw = right-eye SunCenterUV
+float4 SunCenterUVLeftRight;
+// rgb = MobileLightShaft hue; a unused.
+float4 SunColor;
+// x = intensity, y = core tightness, z = halo falloff, w = halo weight.
+float4 SunProfileParams;
+
+Texture2DArray SunInjectBrightnessTexture;
+// Prepared current-space scalar sky mask.
+Texture2DArray SkyMaskTexture;
+SamplerState SkyMaskSampler;
+SamplerState SkyMaskPointSampler;
+int SunMarchTaps;
+int SunMarchMode;
+float SunMarchMaxLOD;
+
+[numthreads(THREADGROUP_SIZE, THREADGROUP_SIZE, 1)]
+void SunInjectCS(uint3 DispatchThreadId : SV_DispatchThreadID)
+{
+    if (any(float2(DispatchThreadId.xy) >= DstSize)) { return; }
+
+    const uint Slice = DispatchThreadId.z;
+    float2 UV = (float2(DispatchThreadId.xy) + 0.5) * DstSizeInverse;
+    float3 Brightness = SunInjectBrightnessTexture.Load(int4(DispatchThreadId.xy, Slice, 0)).rgb;
+
+    float3 SunShaft = float3(0.0, 0.0, 0.0);
+    {
+        float2 SunCenterUV = (Slice == 0) ? SunCenterUVLeftRight.xy : SunCenterUVLeftRight.zw;
+        float2 ToSun = SunCenterUV - UV;
+
+        // Profile first (tight disc + wide halo). The wide halo x radial sky-mask
+        // carves the god-rays; computing it up-front lets pixels outside the halo
+        // skip the whole occlusion march.
+        float Aspect = DstSize.x / max(DstSize.y, 1.0);
+        float DistToSun = length(ToSun * float2(Aspect, 1.0));
+        float disc = exp(-DistToSun * DistToSun * SunProfileParams.y);
+        float halo = exp(-DistToSun * SunProfileParams.z);
+        float profile = disc + SunProfileParams.w * halo;
+
+        if (profile > 0.001)
+        {
+            int NumTaps = max(SunMarchTaps, 1);
+            float SkyMask = 0.0;
+            if (SunMarchMode == 2)
+            {
+                // Mip-cone: sample the sky-mask mip whose texel footprint matches
+                // the tap spacing, so a few taps integrate the ray without block
+                // steps (mip pre-averages the low-res depth) or tap 'ghosts'.
+                float RayTexels = DistToSun * DstSize.y;
+                float StepTexels = RayTexels / float(NumTaps + 1);
+                float LOD = min(log2(max(StepTexels, 1.0)), SunMarchMaxLOD);
+                [loop]
+                for (int t = 1; t <= NumTaps; t++)
+                {
+                    float2 TapUV = UV + ToSun * (float(t) / float(NumTaps + 1));
+                    SkyMask += SkyMaskTexture.SampleLevel(SkyMaskSampler, float3(TapUV, Slice), LOD).r;
+                }
+            }
+            else
+            {
+                [loop]
+                for (int t = 1; t <= NumTaps; t++)
+                {
+                    float2 TapUV = UV + ToSun * (float(t) / float(NumTaps + 1));
+                    SkyMask += (SunMarchMode == 1)
+                        ? SkyMaskTexture.SampleLevel(SkyMaskSampler, float3(TapUV, Slice), 0).r
+                        : SkyMaskTexture.SampleLevel(SkyMaskPointSampler, float3(TapUV, Slice), 0).r;
+                }
+            }
+            SkyMask /= float(NumTaps);
+
+            SunShaft = SunColor.rgb * (SunProfileParams.x * SkyMask * profile);
+        }
+    }
+
+    DstTexture[uint3(DispatchThreadId.xy, Slice)] = float4(Brightness + SunShaft, 1.0);
+}
+
+float SkyLinearDepth(float DeviceZ, float4 InvDeviceZToWorldZTransform)
+{
+    const float ReciprocalDenominator =
+        DeviceZ * InvDeviceZToWorldZTransform.z - InvDeviceZToWorldZTransform.w;
+    // CreateInvDeviceZToWorldZTransform biases valid depth away from this pole;
+    // keep the fallback finite if that invariant is ever violated.
+    const float SafeReciprocalDenominator = ReciprocalDenominator < 0.0
+        ? min(ReciprocalDenominator, -1e-8)
+        : max(ReciprocalDenominator, 1e-8);
+    return DeviceZ * InvDeviceZToWorldZTransform.x + InvDeviceZToWorldZTransform.y
+         + 1.0 / SafeReciprocalDenominator;
+}
+
+float SkyMaskFromDepth(float DeviceZ, float4 InvDeviceZToWorldZTransform, float2 SkyScaleBias)
+{
+    return saturate(SkyLinearDepth(DeviceZ, InvDeviceZToWorldZTransform) * SkyScaleBias.x + SkyScaleBias.y);
+}
+
+Texture2DArray SkySrcTexture;
+SamplerState SkySrcSampler;
+RWTexture2DArray<float> SkyDstTexture;
+float2 SkyDstSize;
+
+[numthreads(THREADGROUP_SIZE, THREADGROUP_SIZE, 1)]
+void SkyMaskPyramidCS(uint3 DispatchThreadId : SV_DispatchThreadID)
+{
+    if (any(float2(DispatchThreadId.xy) >= SkyDstSize)) { return; }
+    const uint Slice = DispatchThreadId.z;
+    const float2 UV = (float2(DispatchThreadId.xy) + 0.5) / SkyDstSize;
+    SkyDstTexture[uint3(DispatchThreadId.xy, Slice)] =
+        SkySrcTexture.SampleLevel(SkySrcSampler, float3(UV, Slice), 0).r;
+}
+
+//------------------------------------------------------------------
+// Fullscreen rotation-only history pass.
+//------------------------------------------------------------------
+float4x4 HistoryRotationClipToPreviousClip[2];
+uint4 HistoryRotationValid;
+Texture2DArray HistoryRotationBrightnessTexture;
+SamplerState HistoryRotationBrightnessSampler;
+float HistoryRotationThreshold;
+float HistoryRotationSoftness;
+
+#if WRITE_SKY_MASK
+#if MOBILE_MULTI_VIEW
+Texture2DArray HistoryRotationDepthTexture;
+#else
+Texture2D HistoryRotationDepthTexture;
+#endif
+SamplerState HistoryRotationDepthSampler;
+float4 HistoryRotationSkyInvDeviceZToWorldZTransform;
+float2 HistoryRotationSkyScaleBias;
+#endif
+
+struct FHistoryRotationVSOutput
+{
+    float4 Position : SV_POSITION;
+    noperspective float4 PreviousClip : TEXCOORD0;
+    nointerpolation uint SliceIndex : TEXCOORD1;
+    uint TargetIndex : SV_RenderTargetArrayIndex;
+};
+
+FHistoryRotationVSOutput HistoryRotationVS(
+    uint VertexId : SV_VertexID,
+    uint InstanceId : SV_InstanceID)
+{
+    FHistoryRotationVSOutput Out;
+    const float2 Corner = float2((VertexId << 1) & 2, VertexId & 2);
+    Out.Position = float4(Corner * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
+    Out.PreviousClip = mul(Out.Position, HistoryRotationClipToPreviousClip[InstanceId]);
+    Out.SliceIndex = InstanceId;
+    Out.TargetIndex = InstanceId;
+    return Out;
+}
+
+struct FHistoryRotationPSOutput
+{
+    float4 Brightness : SV_Target0;
+#if WRITE_SKY_MASK
+    float SkyMask : SV_Target1;
+#endif
+};
+
+FHistoryRotationPSOutput HistoryRotationPS(FHistoryRotationVSOutput In)
+{
+    FHistoryRotationPSOutput Out;
+    float2 PreviousUV;
+    if (HistoryRotationValid[min(In.SliceIndex, 1u)] == 0
+        || !HomogeneousClipToUV(In.PreviousClip, PreviousUV))
+    {
+        Out.Brightness = float4(0.0, 0.0, 0.0, 1.0);
+#if WRITE_SKY_MASK
+        Out.SkyMask = 0.0;
+#endif
+        return Out;
+    }
+
+    const float3 Brightness = HistoryRotationBrightnessTexture.SampleLevel(
+        HistoryRotationBrightnessSampler, float3(PreviousUV, (float)In.SliceIndex), 0).rgb;
+    Out.Brightness = ThresholdBloomBrightness(
+        Brightness, HistoryRotationThreshold, HistoryRotationSoftness);
+
+#if WRITE_SKY_MASK
+#if MOBILE_MULTI_VIEW
+    const float DeviceZ = HistoryRotationDepthTexture.SampleLevel(
+        HistoryRotationDepthSampler, float3(PreviousUV, (float)In.SliceIndex), 0).r;
+#else
+    const float DeviceZ = HistoryRotationDepthTexture.SampleLevel(
+        HistoryRotationDepthSampler, PreviousUV, 0).r;
+#endif
+    const bool bValidDepth = !(isnan(DeviceZ) || isinf(DeviceZ) || DeviceZ < 0.0);
+    Out.SkyMask = bValidDepth
+        ? SkyMaskFromDepth(
+            DeviceZ,
+            HistoryRotationSkyInvDeviceZToWorldZTransform,
+            HistoryRotationSkyScaleBias)
+        : 0.0;
+#endif
+    return Out;
+}
