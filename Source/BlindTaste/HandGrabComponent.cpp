@@ -6,7 +6,6 @@
 #include "Engine/OverlapResult.h"
 #include "Components/PrimitiveComponent.h"
 #include "DrawDebugHelpers.h"
-#include "HeadMountedDisplayFunctionLibrary.h"
 
 UHandGrabComponent::UHandGrabComponent()
 {

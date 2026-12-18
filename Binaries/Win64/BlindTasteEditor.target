@@ -6216,90 +6216,6 @@
 			"Type": "RequiredResource"
 		},
 		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkDataSourcesMetaXR.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkDataSourcesMetaXR.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkDataSourcesOpenXR.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkDataSourcesOpenXR.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkDataSourcesPie.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkDataSourcesPie.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkGaze.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkGaze.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkGazeTests.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkGazeTests.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkOpenXRExtensions.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-IsdkOpenXRExtensions.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-MetaXRIsdkEngineTelemetry.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-MetaXRIsdkEngineTelemetry.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-OculusInteraction.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-OculusInteraction.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-OculusInteractionEditor.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-OculusInteractionEditor.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-OculusInteractionPrebuilts.dll",
-			"Type": "DynamicLibrary"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor-OculusInteractionPrebuilts.pdb",
-			"Type": "SymbolFile"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Binaries/Win64/UnrealEditor.modules",
-			"Type": "RequiredResource"
-		},
-		{
 			"Path": "$(ProjectDir)/Plugins/Marketplace/UnrealMetaXRPlugin.210.0/MetaXR/Binaries/Win64/UnrealEditor-MRUtilityKit.dll",
 			"Type": "DynamicLibrary"
 		},
@@ -32466,14 +32382,6 @@
 			"Type": "UFS"
 		},
 		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/OculusInteraction.uplugin",
-			"Type": "UFS"
-		},
-		{
-			"Path": "$(ProjectDir)/Plugins/Marketplace/MetaXRInteractionPackage.207.0.0/MetaXRInteraction/Source/ThirdParty/OculusInteractionLibrary/Lib/Win64/InteractionSDK.dll",
-			"Type": "NonUFS"
-		},
-		{
 			"Path": "$(ProjectDir)/Plugins/Marketplace/UnrealMetaXRPlugin.210.0/MetaXR/OculusXR.uplugin",
 			"Type": "UFS"
 		},
@@ -32664,7 +32572,6 @@
 		"NiagaraSimCaching",
 		"NullSourceCodeAccess",
 		"ObjectMixer",
-		"OculusInteraction",
 		"OculusXR",
 		"OnlineBase",
 		"OnlineServices",
